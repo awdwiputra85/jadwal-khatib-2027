@@ -82,7 +82,7 @@
             <span id="badgeKhatibD" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-600">0</span>
           </button>
           <button id="dTabLogs" onclick="switchTab('logs')" class="px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 cursor-pointer">
-            <span>🕒 Riwayat Update</span>
+            <span>🕒 Riwayat Log</span>
             <span id="badgeLogsD" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-600">0</span>
           </button>
         </nav>
@@ -109,7 +109,6 @@
     <!-- TAB 1: DASHBOARD UTAMA                                    -->
     <!-- ========================================================= -->
     <section id="viewDashboard" class="space-y-4">
-      <!-- 4 Kartu Statistik -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         <button onclick="filterByStat('merah')" class="text-left bg-red-50 hover:bg-red-100/80 border-2 border-red-300 rounded-2xl p-3 sm:p-3.5 cursor-pointer transition">
           <div class="flex items-center justify-between gap-1">
@@ -199,14 +198,12 @@
         </div>
       </div>
 
-      <!-- Loading -->
       <div id="loadingSkeleton" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
         <div class="bg-white rounded-2xl border p-4 h-44 animate-pulse"></div>
         <div class="bg-white rounded-2xl border p-4 h-44 animate-pulse hidden md:block"></div>
         <div class="bg-white rounded-2xl border p-4 h-44 animate-pulse hidden lg:block"></div>
       </div>
 
-      <!-- Cards -->
       <div id="jadwalContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 hidden"></div>
       <div id="emptyState" class="hidden bg-white rounded-2xl border p-8 text-center text-xs text-slate-500">
         <p class="font-bold text-sm text-slate-800 mb-1">Tidak ada jadwal yang sesuai filter</p>
@@ -258,7 +255,7 @@
               </div>
             </div>
 
-            <div id="selectedKhatibBanner" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs"></div>
+            <div id="selectedKhatibBanner" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs space-y-1"></div>
           </div>
         </div>
 
@@ -290,7 +287,7 @@
               <span class="w-6 h-6 rounded-full bg-islamic-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
               <div>
                 <h2 class="text-sm font-bold text-slate-900">Preview &amp; Kirim Draf Pesan Undangan WhatsApp</h2>
-                <p class="text-[11px] text-slate-500">Draf otomatis mengikuti Ustadz &amp; pilihan tanggal</p>
+                <p class="text-[11px] text-slate-500">Klik Salin atau Kirim WA akan otomatis dicatat di Riwayat Log</p>
               </div>
             </div>
             <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
@@ -306,7 +303,7 @@
               <button type="button" onclick="copyInviteDraft()" class="flex-1 py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold cursor-pointer">
                 📋 Salin Draf Pesan
               </button>
-              <a id="btnSendInviteWa" href="#" target="_blank" rel="noopener noreferrer" class="flex-[1.5] py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold text-center shadow-sm">
+              <a id="btnSendInviteWa" href="#" target="_blank" rel="noopener noreferrer" onclick="return handleSendWaClick(event)" class="flex-[1.5] py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold text-center shadow-sm">
                 💬 Kirim via WhatsApp
               </a>
             </div>
@@ -316,23 +313,31 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 3: RIWAYAT UPDATE (LOGS)                              -->
+    <!-- TAB 3: RIWAYAT LOG (UPDATE & SEDANG DIHUBUNGI)            -->
     <!-- ========================================================= -->
     <section id="viewLogs" class="hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="px-4 py-3.5 border-b border-slate-200 bg-slate-50/70 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm sm:text-base font-bold text-slate-900">Riwayat Update Pengurus (Logs)</h2>
-              <p class="text-xs text-slate-500">Maksimal 20 aktivitas pembaruan terakhir dari Google Sheet.</p>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Riwayat Log Pengurus</h2>
+              <p class="text-xs text-slate-500">Mencatat Ustadz yang sedang dihubungi (Salin Draf / Kirim WA) &amp; pembaruan jadwal.</p>
             </div>
             <button onclick="fetchData(true)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
               ↻ Refresh Data
             </button>
           </div>
 
+          <!-- Filter Jenis Log -->
+          <div class="flex flex-wrap items-center gap-1.5" id="logTypeFilters">
+            <button onclick="setLogTypeFilter('Semua')" data-log-type="Semua" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-white cursor-pointer">Semua Aktivitas</button>
+            <button onclick="setLogTypeFilter('contact')" data-log-type="contact" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 cursor-pointer">📨 Menghubungi Khatib</button>
+            <button onclick="setLogTypeFilter('update')" data-log-type="update" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 cursor-pointer">✏️ Update Jadwal</button>
+          </div>
+
+          <!-- Filter Nama Pengurus -->
           <div class="flex flex-wrap items-center gap-1.5" id="logAdminFilters">
-            <button onclick="setLogAdminFilter('Semua')" data-log-admin="Semua" class="px-3 py-1.5 rounded-full text-xs font-bold bg-islamic-700 text-white cursor-pointer">Semua</button>
+            <button onclick="setLogAdminFilter('Semua')" data-log-admin="Semua" class="px-3 py-1.5 rounded-full text-xs font-bold bg-islamic-700 text-white cursor-pointer">Semua Pengurus</button>
             <button onclick="setLogAdminFilter('Andhika')" data-log-admin="Andhika" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 cursor-pointer">Andhika</button>
             <button onclick="setLogAdminFilter('Wahyudi')" data-log-admin="Wahyudi" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 cursor-pointer">Wahyudi</button>
             <button onclick="setLogAdminFilter('Fadli')" data-log-admin="Fadli" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 cursor-pointer">Fadli</button>
@@ -357,8 +362,9 @@
     <button id="mTabHubungi" onclick="switchTab('hubungi')" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 font-semibold cursor-pointer">
       <span class="text-lg leading-none">📨</span><span class="text-[11px]">Hubungi Khatib</span>
     </button>
-    <button id="mTabLogs" onclick="switchTab('logs')" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 font-semibold cursor-pointer">
-      <span class="text-lg leading-none">🕒</span><span class="text-[11px]">Riwayat</span>
+    <button id="mTabLogs" onclick="switchTab('logs')" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 font-semibold cursor-pointer relative">
+      <span class="text-lg leading-none">🕒</span><span class="text-[11px]">Riwayat Log</span>
+      <span id="badgeLogsM" class="hidden absolute top-1.5 right-5 px-1.5 rounded-full bg-islamic-700 text-white text-[9px] font-extrabold">0</span>
     </button>
   </nav>
 
@@ -437,7 +443,6 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Pembaca Maklumat: Pilihan Pengurus (Andhika, Wahyudi, Fadli, Majdi) -->
           <div class="relative combobox-wrap">
             <label class="block text-xs font-bold text-slate-700 mb-1">Pembaca Maklumat (Pengurus)</label>
             <div class="relative flex items-center">
@@ -450,7 +455,6 @@
             <div id="combo-pembaca" class="hidden absolute z-40 left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100"></div>
           </div>
 
-          <!-- Khatib Cadangan -->
           <div class="relative combobox-wrap">
             <label class="block text-xs font-bold text-slate-700 mb-1">Khatib Cadangan</label>
             <div class="relative flex items-center">
@@ -482,6 +486,7 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxOPsLeknITsjLB9lhGxfSnhBTD-P_YaC7FPtiMDNKmA0uWTQyL0C3lnIH0rSEY6bs6/exec";
     const STORAGE_KEY = "dkm_maybank_khatib_2027_session";
+    const CONTACT_LOG_KEY = "dkm_maybank_contact_logs_2027";
     const ADMINS = ["Andhika", "Wahyudi", "Fadli", "Majdi"];
     const BULAN_ID = {
       januari:0, februari:1, pebruari:1, maret:2, april:3, mei:4, juni:5,
@@ -489,11 +494,12 @@
     };
 
     let state = {
-      jadwal: [], logs: [], daftarKhatib: [],
+      jadwal: [], logs: [], contactLogs: [], daftarKhatib: [],
       activeTab: "dashboard",
       dashboardMode: "belum_terisi",
       urgencyFilter: "",
       logAdminFilter: "Semua",
+      logTypeFilter: "Semua",
       currentAdmin: null,
       editingIndex: null,
       pendingEditIndex: null,
@@ -510,7 +516,9 @@
     document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("todayLabel").textContent = new Date().toLocaleDateString("id-ID", { day:"2-digit", month:"long", year:"numeric" });
       loadSession();
+      loadContactLogs();
       renderAuthUI();
+      renderLogs();
       fetchData(false);
       document.addEventListener("click", (e) => { if (!e.target.closest(".combobox-wrap")) closeAllCombos(); });
       document.addEventListener("keydown", (e) => {
@@ -589,13 +597,26 @@
     }
 
     // =========================================================
-    // AUTH 4 PENGURUS
+    // AUTH 4 PENGURUS & CONTACT LOG STORAGE
     // =========================================================
     function loadSession() {
       try {
         const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (s && ADMINS.includes(s.name) && /^\d{4}$/.test(s.pin)) state.currentAdmin = s;
       } catch { localStorage.removeItem(STORAGE_KEY); }
+    }
+
+    function loadContactLogs() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(CONTACT_LOG_KEY) || "[]");
+        state.contactLogs = Array.isArray(arr) ? arr : [];
+      } catch { state.contactLogs = []; }
+    }
+
+    function saveContactLogs() {
+      try {
+        localStorage.setItem(CONTACT_LOG_KEY, JSON.stringify(state.contactLogs.slice(0, 40)));
+      } catch {}
     }
 
     function logoutAdmin() {
@@ -874,7 +895,7 @@
     }
 
     // =========================================================
-    // TAB 2: HUBUNGI KHATIB (3 LANGKAH)
+    // TAB 2: HUBUNGI KHATIB (3 LANGKAH + PENCATATAN LOG)
     // =========================================================
     function renderHubungiTabState() {
       const isAdmin = Boolean(state.currentAdmin);
@@ -913,6 +934,16 @@
       if (state.inviteManualMode) updateManualKhatib();
     }
 
+    function getLatestContactForKhatib(namaKhatib) {
+      if (!namaKhatib) return null;
+      const target = namaKhatib.trim().toLowerCase();
+      const combined = getMergedLogs();
+      return combined.find(l => l.type === "contact" && (
+        (l.khatib && l.khatib.trim().toLowerCase() === target) ||
+        l.detail.toLowerCase().includes(target)
+      )) || null;
+    }
+
     function renderKhatibDirectory() {
       const q = (document.getElementById("searchKhatibInvite").value || "").trim().toLowerCase();
       const wrap = document.getElementById("khatibDirectoryList");
@@ -937,6 +968,7 @@
         const idx = state.daftarKhatib.indexOf(k);
         const active = !state.inviteManualMode && state.selectedKhatib && state.selectedKhatib.nama === k.nama;
         const waInfo = parseValidWhatsApp(k.noWa);
+        const recentLog = getLatestContactForKhatib(k.nama);
         return `
           <button type="button" onclick="selectKhatibForInvite(${idx})" class="text-left p-3 rounded-xl border transition cursor-pointer ${
             active ? "border-2 border-islamic-600 bg-islamic-50" : "border-slate-200 hover:border-islamic-300 bg-white"
@@ -948,6 +980,7 @@
               }">${waInfo.valid ? "📱 " : "📝 "}${esc(k.noWa)}</span>` : ""}
             </div>
             ${k.catatan ? `<p class="text-[11px] text-slate-500 mt-1">${esc(k.catatan)}</p>` : ""}
+            ${recentLog ? `<p class="text-[10px] text-blue-700 font-semibold mt-1">📨 Sedang dihubungi oleh ${esc(recentLog.pengurus)} (${esc(recentLog.waktu)})</p>` : ""}
           </button>
         `;
       }).join("");
@@ -979,8 +1012,12 @@
         return;
       }
       const waInfo = parseValidWhatsApp(state.selectedKhatib.noWa);
+      const recent = getLatestContactForKhatib(state.selectedKhatib.nama);
       box.classList.remove("hidden");
-      box.innerHTML = `<div><strong>Terpilih:</strong> ${esc(state.selectedKhatib.nama)} ${state.selectedKhatib.noWa ? `• <span class="${waInfo.valid ? "text-emerald-700 font-semibold" : "text-amber-800 font-semibold"}">${esc(state.selectedKhatib.noWa)}</span>` : ""}</div>`;
+      box.innerHTML = `
+        <div><strong>Terpilih:</strong> ${esc(state.selectedKhatib.nama)} ${state.selectedKhatib.noWa ? `• <span class="${waInfo.valid ? "text-emerald-700 font-semibold" : "text-amber-800 font-semibold"}">${esc(state.selectedKhatib.noWa)}</span>` : ""}</div>
+        ${recent ? `<div class="text-[11px] text-blue-700 font-semibold">ℹ️ Catatan Log: Pernah dihubungi oleh <strong>${esc(recent.pengurus)}</strong> pada ${esc(recent.waktu)}.</div>` : ""}
+      `;
     }
 
     function renderAvailableDatesChecklist() {
@@ -1093,9 +1130,9 @@ Pengurus DKM Maybank Indonesia`;
       } else {
         box.className = "rounded-xl p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900";
         box.innerHTML = waInfo.rawText
-          ? `📝 Kontak berupa catatan koordinasi: <strong>"${esc(waInfo.rawText)}"</strong>. Gunakan tombol <strong>Salin Draf Pesan</strong> di bawah untuk mengirim manual.`
-          : `📵 Nomor WA Ustadz ini belum tersedia. Silakan gunakan tombol <strong>Salin Draf Pesan</strong>.`;
-        btn.classList.add("opacity-50", "pointer-events-none");
+          ? `📝 Kontak berupa catatan koordinasi: <strong>"${esc(waInfo.rawText)}"</strong>. Gunakan tombol <strong>Salin Draf Pesan</strong> di bawah untuk mengirim manual (akan tetap dicatat di Riwayat Log).`
+          : `📵 Nomor WA Ustadz ini belum tersedia. Gunakan tombol <strong>Salin Draf Pesan</strong> (akan dicatat di Riwayat Log).`;
+        btn.classList.remove("opacity-50", "pointer-events-none");
         btn.href = "#";
       }
     }
@@ -1104,13 +1141,123 @@ Pengurus DKM Maybank Indonesia`;
       if (e.target && e.target.id === "inviteDraftTextarea") updateInviteWaAction();
     });
 
+    function extractKhatibFromDraft() {
+      const draft = document.getElementById("inviteDraftTextarea").value || "";
+      const match = draft.match(/Yth\.\s*(.+)/);
+      if (match && match[1] && match[1].trim() !== "[Nama Khatib]") return match[1].trim();
+      return "";
+    }
+
+    async function recordContactAttempt(metode) {
+      if (!state.currentAdmin) return;
+      const khatibNama = (state.selectedKhatib && state.selectedKhatib.nama)
+        ? state.selectedKhatib.nama.trim()
+        : extractKhatibFromDraft();
+
+      if (!khatibNama) return;
+
+      const noWa = (state.selectedKhatib && state.selectedKhatib.noWa) ? state.selectedKhatib.noWa.trim() : "-";
+      const selectedDates = getAvailableDatesList()
+        .filter(({ item }) => state.selectedInviteDates.has(item["Tanggal Masehi"]))
+        .map(({ item }) => item["Tanggal Masehi"]);
+
+      const now = new Date();
+      const waktuWib = now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) +
+        " " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " WIB";
+
+      const tanggalSummary = selectedDates.length > 0 ? selectedDates.join(", ") : "Belum pilih tanggal";
+      const detailText = `Sedang menghubungi ${khatibNama} (${noWa}) via ${metode} • Tawaran jadwal: ${tanggalSummary}`;
+
+      const entry = {
+        id: `cl_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`,
+        ts: now.getTime(),
+        type: "contact",
+        metode,
+        khatib: khatibNama,
+        noWa,
+        Pengurus: state.currentAdmin.name,
+        "Waktu Update": waktuWib,
+        "Tanggal Jadwal": tanggalSummary,
+        Detail: detailText,
+        synced: false
+      };
+
+      state.contactLogs.unshift(entry);
+      state.contactLogs = state.contactLogs.slice(0, 40);
+      saveContactLogs();
+      renderKhatibDirectory();
+      renderSelectedKhatibBanner();
+      renderLogs();
+
+      // Kirim ke server Apps Script (jika Code.gs sudah mendukung action: "logUndangan")
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "logUndangan",
+            adminName: state.currentAdmin.name,
+            pin: state.currentAdmin.pin,
+            khatibNama,
+            noWa,
+            tanggalTawaran: tanggalSummary,
+            tanggalList: selectedDates,
+            metode,
+            waktu: waktuWib,
+            detail: detailText
+          })
+        });
+        const data = await res.json();
+        if (res.ok && String(data.status).toLowerCase() === "success") {
+          entry.synced = true;
+          saveContactLogs();
+        }
+      } catch {
+        // Tetap tersimpan di localStorage jika server belum menangani action logUndangan
+      }
+    }
+
     function copyInviteDraft() {
-      copyToClipboard(document.getElementById("inviteDraftTextarea").value, "Draf undangan berhasil disalin!");
+      if (!state.selectedKhatib?.nama && !extractKhatibFromDraft()) {
+        showToast("Pilih atau ketik nama Ustadz pada Langkah 1 dulu");
+        return;
+      }
+      copyToClipboard(document.getElementById("inviteDraftTextarea").value, "Draf disalin & dicatat ke Riwayat Log!");
+      recordContactAttempt("Salin Draf Pesan");
+    }
+
+    function handleSendWaClick(e) {
+      const waInfo = parseValidWhatsApp(state.selectedKhatib?.noWa);
+      if (!state.selectedKhatib || !state.selectedKhatib.nama) {
+        e.preventDefault();
+        showToast("Pilih Ustadz pada Langkah 1 terlebih dahulu");
+        return false;
+      }
+      if (!waInfo.valid) {
+        e.preventDefault();
+        showToast("Nomor WA tidak valid — gunakan tombol Salin Draf Pesan");
+        return false;
+      }
+      updateInviteWaAction();
+      recordContactAttempt("Kirim via WhatsApp");
+      showToast(`Membuka WhatsApp & mencatat log menghubungi ${state.selectedKhatib.nama}`);
+      return true;
     }
 
     // =========================================================
-    // TAB 3: RIWAYAT UPDATE (LOGS)
+    // TAB 3: RIWAYAT LOG (GABUNGAN LOG SERVER + LOG UNDANGAN)
     // =========================================================
+    function setLogTypeFilter(type) {
+      state.logTypeFilter = type;
+      document.querySelectorAll("#logTypeFilters button").forEach(btn => {
+        const active = btn.getAttribute("data-log-type") === type;
+        btn.className = active
+          ? "px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-white cursor-pointer"
+          : "px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 cursor-pointer";
+      });
+      renderLogs();
+    }
+
     function setLogAdminFilter(name) {
       state.logAdminFilter = name;
       document.querySelectorAll("#logAdminFilters button").forEach(btn => {
@@ -1122,26 +1269,64 @@ Pengurus DKM Maybank Indonesia`;
       renderLogs();
     }
 
+    function normalizeServerLog(log) {
+      const waktu = pickField(log, ["Waktu","Waktu Update","Timestamp","Tanggal Update","waktu"]) || "-";
+      const pengurus = pickField(log, ["Pengurus","Admin","Nama Pengurus","Nama Admin","Oleh","adminName","Diupdate Oleh"]) || "Pengurus";
+      const tglJadwal = pickField(log, ["Tanggal Jadwal","Tanggal Masehi","Tanggal","tanggalMasehi","tanggalTawaran","Jadwal"]) || "-";
+      const detail = pickField(log, ["Detail","Detail Perubahan","Perubahan","Keterangan","Field Diubah","detail"]) ||
+        Object.entries(log).filter(([,v]) => v !== "" && v != null).map(([k,v]) => `${k}: ${v}`).join(" • ");
+
+      const isContact = log.type === "contact" || /sedang menghubungi|menghubungi|salin draf pesan|kirim via whatsapp/i.test(detail);
+      const metode = log.metode || (/salin draf/i.test(detail) ? "Salin Draf Pesan" : (/whatsapp/i.test(detail) ? "Kirim via WhatsApp" : ""));
+      let khatib = log.khatib || "";
+      if (!khatib && isContact) {
+        const m = detail.match(/menghubungi\s+([^(•\n]+)/i);
+        if (m) khatib = m[1].trim();
+      }
+
+      const parsedTs = log.ts || Date.parse(waktu) || 0;
+      return { type: isContact ? "contact" : "update", waktu, pengurus, tglJadwal, detail, metode, khatib, ts: parsedTs };
+    }
+
+    function getMergedLogs() {
+      const serverNormalized = state.logs.map(normalizeServerLog);
+
+      // Tambahkan contactLogs lokal yang belum terduplikasi di serverLogs
+      const localNormalized = state.contactLogs
+        .filter(cl => {
+          const alreadyInServer = serverNormalized.some(sl =>
+            sl.type === "contact" &&
+            sl.pengurus.toLowerCase() === String(cl.Pengurus || "").toLowerCase() &&
+            sl.detail === cl.Detail
+          );
+          return !alreadyInServer;
+        })
+        .map(normalizeServerLog);
+
+      const merged = [...localNormalized, ...serverNormalized];
+      // Urutkan terbaru di atas jika memiliki timestamp valid, tetap pertahankan urutan lokal di atas
+      merged.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      return merged.slice(0, 20);
+    }
+
     function renderLogs() {
       const container = document.getElementById("logsContainer");
-      let logs = [...state.logs];
-      if (logs.length > 1) {
-        const t1 = Date.parse(pickField(logs[0], ["Waktu","Waktu Update","Timestamp","waktu"]));
-        const t2 = Date.parse(pickField(logs[logs.length - 1], ["Waktu","Waktu Update","Timestamp","waktu"]));
-        if (!isNaN(t1) && !isNaN(t2) && t1 < t2) logs.reverse();
-      }
-      logs = logs.slice(0, 20);
-      document.getElementById("badgeLogsD").textContent = logs.length;
+      let logs = getMergedLogs();
 
+      document.getElementById("badgeLogsD").textContent = logs.length;
+      const badgeM = document.getElementById("badgeLogsM");
+      badgeM.textContent = logs.length;
+      badgeM.classList.toggle("hidden", logs.length === 0);
+
+      if (state.logTypeFilter !== "Semua") {
+        logs = logs.filter(l => l.type === state.logTypeFilter);
+      }
       if (state.logAdminFilter !== "Semua") {
-        logs = logs.filter(l => {
-          const p = pickField(l, ["Pengurus","Admin","Nama Pengurus","Nama Admin","Oleh","adminName","Diupdate Oleh"]);
-          return p.toLowerCase() === state.logAdminFilter.toLowerCase();
-        });
+        logs = logs.filter(l => l.pengurus.toLowerCase() === state.logAdminFilter.toLowerCase());
       }
 
       if (logs.length === 0) {
-        container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Belum ada riwayat perubahan untuk filter ini.</div>`;
+        container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Belum ada riwayat log untuk filter ini.</div>`;
         return;
       }
 
@@ -1153,23 +1338,27 @@ Pengurus DKM Maybank Indonesia`;
       };
 
       container.innerHTML = logs.map(log => {
-        const waktu = pickField(log, ["Waktu","Waktu Update","Timestamp","Tanggal Update","waktu"]) || "-";
-        const pengurus = pickField(log, ["Pengurus","Admin","Nama Pengurus","Nama Admin","Oleh","adminName","Diupdate Oleh"]) || "Pengurus";
-        const tglJadwal = pickField(log, ["Tanggal Jadwal","Tanggal Masehi","Tanggal","tanggalMasehi","Jadwal"]) || "-";
-        const detail = pickField(log, ["Detail","Detail Perubahan","Perubahan","Keterangan","Field Diubah","detail"]) ||
-          Object.entries(log).filter(([,v]) => v !== "" && v != null).map(([k,v]) => `${k}: ${v}`).join(" • ");
-        const badgeCls = adminBadges[pengurus] || "bg-slate-100 text-slate-700 border-slate-200";
+        const badgeCls = adminBadges[log.pengurus] || "bg-slate-100 text-slate-700 border-slate-200";
+        const isContact = log.type === "contact";
 
         return `
-          <div class="px-4 py-3.5 hover:bg-slate-50 transition space-y-1.5">
+          <div class="px-4 py-3.5 transition space-y-2 ${isContact ? "bg-emerald-50/40 hover:bg-emerald-50/70" : "hover:bg-slate-50"}">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${badgeCls}">${esc(pengurus)}</span>
-                <span class="text-xs font-bold text-islamic-800">📅 ${esc(tglJadwal)}</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${badgeCls}">${esc(log.pengurus)}</span>
+                ${isContact
+                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200">${log.metode === "Salin Draf Pesan" ? "📋 Salin Draf" : "💬 Kirim via WA"} • Sedang Menghubungi</span>`
+                  : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">✏️ Update Jadwal</span>`
+                }
+                ${log.khatib ? `<span class="text-xs font-extrabold text-islamic-900">👤 ${esc(log.khatib)}</span>` : ""}
               </div>
-              <span class="text-[11px] text-slate-400 font-medium">${esc(waktu)}</span>
+              <span class="text-[11px] text-slate-400 font-medium">${esc(log.waktu)}</span>
             </div>
-            <p class="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 break-words">${esc(detail)}</p>
+
+            <div class="text-xs text-slate-700 ${isContact ? "bg-white border-emerald-200/80" : "bg-slate-50 border-slate-100"} border rounded-xl px-3 py-2 break-words space-y-1">
+              <div class="text-[11px] font-bold text-islamic-800">📅 Jadwal: ${esc(log.tglJadwal)}</div>
+              <p>${esc(log.detail)}</p>
+            </div>
           </div>
         `;
       }).join("");
@@ -1350,6 +1539,7 @@ Pengurus DKM Maybank Indonesia`;
         }
       });
       if (tab === "hubungi") initInviteWorkflowData();
+      if (tab === "logs") renderLogs();
     }
 
     async function copyToClipboard(text, msg) {
