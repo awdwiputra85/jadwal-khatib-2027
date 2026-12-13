@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sistem Jadwal Khatib Jumat 2027 - DKM Maybank Indonesia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+          colors: {
+            islamic: { 50:'#ecfdf5', 100:'#d1fae5', 200:'#a7f3d0', 600:'#059669', 700:'#047857', 800:'#065f46', 900:'#064e3b' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8fafc; -webkit-tap-highlight-color: transparent; }
+    .islamic-pattern { background-color: #064e3b; background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px); background-size: 16px 16px; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col pb-20 sm:pb-0">
+
+  <!-- HEADER -->
+  <header class="islamic-pattern text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-emerald-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a7.5 7.5 0 007.92 12.446A9 9 0 1112 3zm5 1v2m-1-1h2" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Jadwal Khatib Jumat 2027</h1>
+            <p class="text-[11px] text-emerald-100 font-semibold truncate">DKM Maybank Indonesia</p>
+            <p class="text-[10px] text-emerald-200/85 truncate flex items-center gap-1.5">
+              <span id="liveDot" class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span id="lastSyncText">Menghubungkan ke server...</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button onclick="fetchData(true)" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold cursor-pointer">
+            <svg id="refreshIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">Refresh</span>
+          </button>
+          <button onclick="openLoginModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-islamic-900 hover:bg-emerald-50 text-xs font-bold shadow-sm cursor-pointer">
+            <span>👤</span>
+            <span id="authHeaderLabel">Masuk Pengurus</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-2.5 pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
+        <div id="adminStatusInfo" class="flex items-center gap-2 text-emerald-100"></div>
+        <div id="adminBannerActions" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Navigasi Tab Desktop -->
+    <div class="hidden sm:block bg-white text-slate-700 border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
+        <nav class="flex items-center gap-1 -mb-px">
+          <button id="dTabDashboard" onclick="switchTab('dashboard')" class="px-4 py-3 text-sm font-bold border-b-2 border-islamic-700 text-islamic-800 flex items-center gap-2 cursor-pointer">
+            <span>📊 Dashboard Utama</span>
+            <span id="badgeKosongD" class="px-2 py-0.5 text-[11px] rounded-full bg-red-100 text-red-700 font-bold">0</span>
+          </button>
+          <button id="dTabHubungi" onclick="switchTab('hubungi')" class="px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 cursor-pointer">
+            <span>📨 Hubungi Khatib</span>
+            <span id="badgeKhatibD" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-600">0</span>
+          </button>
+          <button id="dTabLogs" onclick="switchTab('logs')" class="px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 cursor-pointer">
+            <span>🕒 Riwayat Update</span>
+            <span id="badgeLogsD" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-600">0</span>
+          </button>
+        </nav>
+        <div class="text-[11px] text-slate-500">Hari ini: <strong id="todayLabel" class="text-slate-700"></strong></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-5 space-y-4">
+
+    <!-- BANNER ERROR API -->
+    <div id="errorBanner" class="hidden rounded-2xl bg-red-50 border border-red-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs text-red-800 space-y-1">
+        <strong class="block text-sm text-red-900">⚠️ Gagal memuat data dari Google Apps Script API</strong>
+        <p id="errorMessage" class="font-medium"></p>
+      </div>
+      <button onclick="fetchData(true)" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shrink-0 cursor-pointer">
+        Coba Lagi
+      </button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: DASHBOARD UTAMA                                    -->
+    <!-- ========================================================= -->
+    <section id="viewDashboard" class="space-y-4">
+      <!-- 4 Kartu Statistik -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <button onclick="filterByStat('merah')" class="text-left bg-red-50 hover:bg-red-100/80 border-2 border-red-300 rounded-2xl p-3 sm:p-3.5 cursor-pointer transition">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] sm:text-[11px] font-extrabold uppercase text-red-800">Merah (&le; H-2 Pekan)</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse shrink-0"></span>
+          </div>
+          <div class="mt-1.5 flex items-baseline justify-between">
+            <span id="statMerah" class="text-2xl sm:text-3xl font-extrabold text-red-700">0</span>
+            <span class="text-[10px] font-semibold text-red-600">&le; 14 hari</span>
+          </div>
+        </button>
+
+        <button onclick="filterByStat('kuning')" class="text-left bg-amber-50 hover:bg-amber-100/80 border-2 border-amber-300 rounded-2xl p-3 sm:p-3.5 cursor-pointer transition">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] sm:text-[11px] font-extrabold uppercase text-amber-800">Kuning (&le; H-1 Bulan)</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+          </div>
+          <div class="mt-1.5 flex items-baseline justify-between">
+            <span id="statKuning" class="text-2xl sm:text-3xl font-extrabold text-amber-700">0</span>
+            <span class="text-[10px] font-semibold text-amber-700">15–30 hari</span>
+          </div>
+        </button>
+
+        <button onclick="filterByStat('kosong')" class="text-left bg-white hover:bg-slate-50 border border-slate-200 rounded-2xl p-3 sm:p-3.5 cursor-pointer transition">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] sm:text-[11px] font-bold uppercase text-slate-600">Kosong Tersisa 2027</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+          </div>
+          <div class="mt-1.5 flex items-baseline justify-between">
+            <span id="statTotalKosong" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+            <span class="text-[10px] font-medium text-slate-500">Siap ditawarkan</span>
+          </div>
+        </button>
+
+        <button onclick="filterByStat('terisi')" class="text-left bg-emerald-50/80 hover:bg-emerald-100/70 border border-emerald-200 rounded-2xl p-3 sm:p-3.5 cursor-pointer transition">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] sm:text-[11px] font-bold uppercase text-emerald-800">Terkonfirmasi / Terjadwal</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+          </div>
+          <div class="mt-1.5 flex items-baseline justify-between">
+            <span id="statTerisi" class="text-2xl sm:text-3xl font-extrabold text-emerald-800">0</span>
+            <span class="text-[10px] font-semibold text-emerald-700">Sudah ada khatib</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Toggle & Filter Dashboard -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 w-full sm:w-auto">
+            <button id="modeBelumBtn" onclick="setDashboardMode('belum_terisi')" class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-bold bg-islamic-700 text-white cursor-pointer transition">
+              Belum Terisi (Default)
+            </button>
+            <button id="modeSemuaBtn" onclick="setDashboardMode('semua')" class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer transition">
+              Semua Jadwal 2027
+            </button>
+          </div>
+          <button onclick="switchTab('hubungi')" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-islamic-800 border border-emerald-200 text-xs font-bold cursor-pointer">
+            📨 Undang Khatib untuk Tanggal Kosong →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-6 relative">
+            <input id="searchInput" type="text" placeholder="Cari tanggal, khatib, pembaca maklumat, tema..." oninput="applyDashboardFilters()" class="w-full pl-3.5 pr-8 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-islamic-600/30 focus:bg-white" />
+            <button id="clearSearchBtn" onclick="document.getElementById('searchInput').value='';applyDashboardFilters();" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer">✕</button>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="filterBulan" onchange="applyDashboardFilters()" class="w-full px-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="">Semua Bulan</option>
+              <option>Januari</option><option>Februari</option><option>Maret</option><option>April</option>
+              <option>Mei</option><option>Juni</option><option>Juli</option><option>Agustus</option>
+              <option>September</option><option>Oktober</option><option>November</option><option>Desember</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="filterStatus" onchange="state.urgencyFilter='';applyDashboardFilters()" class="w-full px-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="">Semua Status</option>
+              <option>Belum Dihubungi</option><option>Terjadwal</option><option>Terkonfirmasi</option><option>Perlu Pengganti</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span id="filterSummary">Memuat jadwal...</span>
+          <button id="btnResetFilter" onclick="resetDashboardFilters()" class="hidden text-islamic-700 font-bold hover:underline cursor-pointer">Reset Filter</button>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div id="loadingSkeleton" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div class="bg-white rounded-2xl border p-4 h-44 animate-pulse"></div>
+        <div class="bg-white rounded-2xl border p-4 h-44 animate-pulse hidden md:block"></div>
+        <div class="bg-white rounded-2xl border p-4 h-44 animate-pulse hidden lg:block"></div>
+      </div>
+
+      <!-- Cards -->
+      <div id="jadwalContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 hidden"></div>
+      <div id="emptyState" class="hidden bg-white rounded-2xl border p-8 text-center text-xs text-slate-500">
+        <p class="font-bold text-sm text-slate-800 mb-1">Tidak ada jadwal yang sesuai filter</p>
+        <button onclick="resetDashboardFilters()" class="mt-2 px-4 py-2 rounded-xl bg-islamic-700 text-white font-bold cursor-pointer">Reset Filter</button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: HUBUNGI KHATIB (3 LANGKAH)                         -->
+    <!-- ========================================================= -->
+    <section id="viewHubungi" class="hidden space-y-4">
+      <div id="hubungiLockGate" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
+        <div class="text-3xl">🔒</div>
+        <h2 class="text-base font-bold text-slate-900">Menu Undangan Khusus Pengurus</h2>
+        <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">Silakan masuk sebagai pengurus (Andhika, Wahyudi, Fadli, atau Majdi) untuk memilih khatib dan mengirim undangan jadwal kosong.</p>
+        <button onclick="openLoginModal()" class="px-5 py-2.5 rounded-xl bg-islamic-700 text-white text-xs sm:text-sm font-bold cursor-pointer">Masuk sebagai Pengurus →</button>
+      </div>
+
+      <div id="hubungiWorkflow" class="hidden space-y-4">
+        <!-- Langkah 1 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="px-4 py-3 bg-islamic-50/70 border-b border-islamic-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-islamic-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Pilih Khatib dari Daftar</h2>
+                <p class="text-[11px] text-slate-500">Cari nama Ustadz atau ketik manual jika di luar daftar</p>
+              </div>
+            </div>
+            <button type="button" id="btnToggleManual" onclick="toggleManualKhatibMode()" class="px-3 py-1.5 rounded-lg border border-islamic-300 bg-white text-islamic-800 text-xs font-bold cursor-pointer">
+              + Ketik Manual
+            </button>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <div id="khatibListPanel" class="space-y-2.5">
+              <input id="searchKhatibInvite" type="text" placeholder="Cari nama Ustadz, nomor WA, atau catatan koordinasi..." oninput="renderKhatibDirectory()" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-islamic-600/30" />
+              <div id="khatibDirectoryList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div id="khatibManualPanel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span>Input Khatib Manual</span>
+                <button type="button" onclick="toggleManualKhatibMode()" class="text-islamic-700 hover:underline cursor-pointer">← Pilih dari Daftar</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input id="manualNama" type="text" placeholder="Nama Ustadz / Khatib" oninput="updateManualKhatib()" class="px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+                <input id="manualWa" type="tel" placeholder="No WA (contoh: 081234567890)" oninput="updateManualKhatib()" class="px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+              </div>
+            </div>
+
+            <div id="selectedKhatibBanner" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Langkah 2 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="px-4 py-3 bg-islamic-50/70 border-b border-islamic-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-islamic-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Pilih Tanggal Kosong yang Akan Ditawarkan</h2>
+                <p class="text-[11px] text-slate-500">Tanggal libur nasional dikecualikan otomatis • Terpilih: <strong id="selectedDatesCount" class="text-islamic-800">0</strong></p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="selectTop4Dates()" class="px-2.5 py-1.5 rounded-lg bg-islamic-700 text-white text-[11px] font-bold cursor-pointer">Pilih 4 Terdekat</button>
+              <button type="button" onclick="selectAllAvailableDates()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-semibold cursor-pointer">Pilih Semua Kosong</button>
+              <button type="button" onclick="clearSelectedDates()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-500 text-[11px] font-semibold cursor-pointer">Kosongkan</button>
+            </div>
+          </div>
+          <div class="p-4">
+            <div id="availableDatesChecklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Langkah 3 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="px-4 py-3 bg-islamic-50/70 border-b border-islamic-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-islamic-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Preview &amp; Kirim Draf Pesan Undangan WhatsApp</h2>
+                <p class="text-[11px] text-slate-500">Draf otomatis mengikuti Ustadz &amp; pilihan tanggal</p>
+              </div>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input id="toggleHijriyah" type="checkbox" checked onchange="regenerateInviteDraft()" class="w-4 h-4 accent-islamic-700 rounded cursor-pointer" />
+              <span>Sertakan Tanggal Hijriyah</span>
+            </label>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <textarea id="inviteDraftTextarea" rows="13" class="w-full p-3.5 text-xs sm:text-sm leading-relaxed bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-islamic-600/30 focus:bg-white"></textarea>
+            <div id="inviteWaStatusBox" class="rounded-xl p-3 text-xs"></div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button type="button" onclick="copyInviteDraft()" class="flex-1 py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold cursor-pointer">
+                📋 Salin Draf Pesan
+              </button>
+              <a id="btnSendInviteWa" href="#" target="_blank" rel="noopener noreferrer" class="flex-[1.5] py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold text-center shadow-sm">
+                💬 Kirim via WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: RIWAYAT UPDATE (LOGS)                              -->
+    <!-- ========================================================= -->
+    <section id="viewLogs" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-4 py-3.5 border-b border-slate-200 bg-slate-50/70 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Riwayat Update Pengurus (Logs)</h2>
+              <p class="text-xs text-slate-500">Maksimal 20 aktivitas pembaruan terakhir dari Google Sheet.</p>
+            </div>
+            <button onclick="fetchData(true)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
+              ↻ Refresh Data
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5" id="logAdminFilters">
+            <button onclick="setLogAdminFilter('Semua')" data-log-admin="Semua" class="px-3 py-1.5 rounded-full text-xs font-bold bg-islamic-700 text-white cursor-pointer">Semua</button>
+            <button onclick="setLogAdminFilter('Andhika')" data-log-admin="Andhika" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 cursor-pointer">Andhika</button>
+            <button onclick="setLogAdminFilter('Wahyudi')" data-log-admin="Wahyudi" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 cursor-pointer">Wahyudi</button>
+            <button onclick="setLogAdminFilter('Fadli')" data-log-admin="Fadli" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 cursor-pointer">Fadli</button>
+            <button onclick="setLogAdminFilter('Majdi')" data-log-admin="Majdi" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 cursor-pointer">Majdi</button>
+          </div>
+        </div>
+        <div id="logsContainer" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hidden sm:block mt-auto border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500">
+    Sistem Jadwal Khatib Jumat 2027 - DKM Maybank Indonesia • Pengurus: Andhika, Wahyudi, Fadli &amp; Majdi
+  </footer>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] grid grid-cols-3">
+    <button id="mTabDashboard" onclick="switchTab('dashboard')" class="py-2.5 flex flex-col items-center gap-0.5 text-islamic-800 font-bold cursor-pointer relative">
+      <span class="text-lg leading-none">📊</span><span class="text-[11px]">Dashboard</span>
+      <span id="badgeKosongM" class="absolute top-1.5 right-5 px-1.5 rounded-full bg-red-600 text-white text-[9px] font-extrabold">0</span>
+    </button>
+    <button id="mTabHubungi" onclick="switchTab('hubungi')" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 font-semibold cursor-pointer">
+      <span class="text-lg leading-none">📨</span><span class="text-[11px]">Hubungi Khatib</span>
+    </button>
+    <button id="mTabLogs" onclick="switchTab('logs')" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 font-semibold cursor-pointer">
+      <span class="text-lg leading-none">🕒</span><span class="text-[11px]">Riwayat</span>
+    </button>
+  </nav>
+
+  <!-- MODAL LOGIN -->
+  <div id="loginModal" onclick="if(event.target===this)closeLoginModal()" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="islamic-pattern px-5 py-4 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Masuk Pengurus DKM Maybank</h3>
+          <p class="text-xs text-emerald-100">Pilih nama pengurus &amp; masukkan 4 digit PIN</p>
+        </div>
+        <button onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-white/15 cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="handleLoginSubmit(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="cursor-pointer"><input type="radio" name="adminChoice" value="Andhika" class="peer sr-only" required />
+            <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-islamic-600 peer-checked:bg-islamic-50 font-bold text-sm">Andhika</div></label>
+          <label class="cursor-pointer"><input type="radio" name="adminChoice" value="Wahyudi" class="peer sr-only" />
+            <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-islamic-600 peer-checked:bg-islamic-50 font-bold text-sm">Wahyudi</div></label>
+          <label class="cursor-pointer"><input type="radio" name="adminChoice" value="Fadli" class="peer sr-only" />
+            <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-islamic-600 peer-checked:bg-islamic-50 font-bold text-sm">Fadli</div></label>
+          <label class="cursor-pointer"><input type="radio" name="adminChoice" value="Majdi" class="peer sr-only" />
+            <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-islamic-600 peer-checked:bg-islamic-50 font-bold text-sm">Majdi</div></label>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">PIN Pengurus (4 Digit)</label>
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="••••" required class="w-full px-4 py-3 text-center text-lg tracking-[0.5em] font-bold bg-slate-50 border border-slate-300 rounded-xl" />
+          <p id="loginError" class="hidden text-xs text-red-600 font-semibold mt-1.5"></p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeLoginModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold cursor-pointer">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-islamic-700 text-white text-sm font-bold cursor-pointer">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT JADWAL -->
+  <div id="editModal" onclick="if(event.target===this)closeEditModal()" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="islamic-pattern px-5 py-4 text-white flex items-start justify-between gap-2 shrink-0">
+        <div>
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/15">Edit / Isi Jadwal</span>
+          <h3 id="editModalTitle" class="text-base font-bold mt-1">-</h3>
+          <p id="editModalSubtitle" class="text-xs text-emerald-100">-</p>
+        </div>
+        <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/15 cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="handleEditSubmit(event)" class="p-5 space-y-3 overflow-y-auto flex-1">
+        <div id="editErrorBox" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-700 p-3 text-xs space-y-1">
+          <p id="editErrorText" class="font-semibold"></p>
+          <button type="button" onclick="switchAccountFromEdit()" class="underline font-bold cursor-pointer">Ganti Akun / Ulangi PIN →</button>
+        </div>
+
+        <div class="relative combobox-wrap">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Khatib (Pilih daftar / ketik manual)</label>
+          <div class="relative flex items-center">
+            <input id="inputNamaKhatib" type="text" autocomplete="off" placeholder="Cari atau ketik nama khatib..." onfocus="openCombo('namaKhatib',false)" oninput="openCombo('namaKhatib',false)" class="w-full pl-3.5 pr-12 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl" />
+            <button type="button" onclick="toggleCombo('namaKhatib')" class="absolute right-2.5 p-1 text-slate-500 cursor-pointer">▾</button>
+          </div>
+          <div id="combo-namaKhatib" class="hidden absolute z-40 left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">No WA Khatib / Catatan</label>
+            <input id="inputNoWa" type="text" placeholder="0812... atau catatan" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+            <select id="inputStatus" class="w-full px-3.5 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl">
+              <option>Belum Dihubungi</option><option>Terjadwal</option><option>Terkonfirmasi</option><option>Perlu Pengganti</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Pembaca Maklumat: Pilihan Pengurus (Andhika, Wahyudi, Fadli, Majdi) -->
+          <div class="relative combobox-wrap">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Pembaca Maklumat (Pengurus)</label>
+            <div class="relative flex items-center">
+              <input id="inputPembaca" type="text" autocomplete="off" placeholder="Pilih pengurus..." onfocus="openCombo('pembaca',true)" oninput="openCombo('pembaca',false)" class="w-full pl-3.5 pr-14 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl" />
+              <div class="absolute right-2 flex items-center gap-0.5">
+                <button type="button" onclick="document.getElementById('inputPembaca').value='';openCombo('pembaca',true);" class="p-1 text-slate-400 hover:text-slate-600 text-xs cursor-pointer" title="Kosongkan">✕</button>
+                <button type="button" onclick="toggleCombo('pembaca')" class="p-1 text-slate-500 cursor-pointer" title="Pilih pengurus">▾</button>
+              </div>
+            </div>
+            <div id="combo-pembaca" class="hidden absolute z-40 left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100"></div>
+          </div>
+
+          <!-- Khatib Cadangan -->
+          <div class="relative combobox-wrap">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Khatib Cadangan</label>
+            <div class="relative flex items-center">
+              <input id="inputCadangan" type="text" autocomplete="off" placeholder="Pilih / ketik..." onfocus="openCombo('cadangan',false)" oninput="openCombo('cadangan',false)" class="w-full pl-3.5 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl" />
+              <button type="button" onclick="toggleCombo('cadangan')" class="absolute right-2 p-1 text-slate-500 cursor-pointer">▾</button>
+            </div>
+            <div id="combo-cadangan" class="hidden absolute z-40 left-0 right-0 mt-1 max-h-44 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100"></div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tema Khutbah</label>
+          <textarea id="inputTema" rows="2" placeholder="Tema khutbah Jumat..." class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl resize-none"></textarea>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" id="btnCancelEdit" onclick="closeEditModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold cursor-pointer">Batal</button>
+          <button type="submit" id="btnSaveEdit" class="flex-[1.5] py-2.5 rounded-xl bg-islamic-700 hover:bg-islamic-800 text-white text-sm font-bold cursor-pointer">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
+    <div id="toastInner" class="px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold text-white bg-islamic-800 whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxOPsLeknITsjLB9lhGxfSnhBTD-P_YaC7FPtiMDNKmA0uWTQyL0C3lnIH0rSEY6bs6/exec";
+    const STORAGE_KEY = "dkm_maybank_khatib_2027_session";
+    const ADMINS = ["Andhika", "Wahyudi", "Fadli", "Majdi"];
+    const BULAN_ID = {
+      januari:0, februari:1, pebruari:1, maret:2, april:3, mei:4, juni:5,
+      juli:6, agustus:7, september:8, oktober:9, november:10, nopember:10, desember:11
+    };
+
+    let state = {
+      jadwal: [], logs: [], daftarKhatib: [],
+      activeTab: "dashboard",
+      dashboardMode: "belum_terisi",
+      urgencyFilter: "",
+      logAdminFilter: "Semua",
+      currentAdmin: null,
+      editingIndex: null,
+      pendingEditIndex: null,
+      isLoading: false,
+      isSaving: false,
+      inviteManualMode: false,
+      selectedKhatib: null,
+      selectedInviteDates: new Set(),
+      hasInitializedInviteDates: false
+    };
+
+    const COMBO_IDS = { namaKhatib: "inputNamaKhatib", pembaca: "inputPembaca", cadangan: "inputCadangan" };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("todayLabel").textContent = new Date().toLocaleDateString("id-ID", { day:"2-digit", month:"long", year:"numeric" });
+      loadSession();
+      renderAuthUI();
+      fetchData(false);
+      document.addEventListener("click", (e) => { if (!e.target.closest(".combobox-wrap")) closeAllCombos(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { closeLoginModal(); closeEditModal(); closeAllCombos(); }
+      });
+    });
+
+    // =========================================================
+    // PARSE TANGGAL INDONESIA & LOGIKA URGENSI / KOSONG
+    // =========================================================
+    function parseIndonesianDate(str) {
+      if (!str) return null;
+      const parts = String(str).trim().split(/[\s\-/]+/);
+      if (parts.length < 3) return null;
+      const day = parseInt(parts[0], 10);
+      const monthIdx = BULAN_ID[parts[1].toLowerCase()];
+      const year = parseInt(parts[2], 10);
+      if (isNaN(day) || monthIdx === undefined || isNaN(year)) return null;
+      return new Date(year, monthIdx, day, 0, 0, 0, 0);
+    }
+
+    function getDiffDaysFromToday(dateObj) {
+      if (!dateObj) return null;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      return Math.round((dateObj.getTime() - today.getTime()) / 86400000);
+    }
+
+    function isHoliday(item) {
+      return item.isLibur === true || item.isLibur === "true" || item.isLibur === "TRUE" || item.isLibur === 1;
+    }
+
+    function isScheduleUnfilled(item) {
+      const nama = String(item["Nama Khatib"] || "").trim();
+      const status = String(item["Status"] || "Belum Dihubungi").trim();
+      return !nama || status === "Belum Dihubungi" || status === "Perlu Pengganti";
+    }
+
+    function isScheduleAvailable(item) {
+      return !isHoliday(item) && isScheduleUnfilled(item);
+    }
+
+    function getUrgency(item) {
+      if (!isScheduleAvailable(item)) return "none";
+      const d = parseIndonesianDate(item["Tanggal Masehi"]);
+      const diff = getDiffDaysFromToday(d);
+      if (diff === null || diff < 0) return "none";
+      if (diff <= 14) return "merah";
+      if (diff <= 30) return "kuning";
+      return "normal";
+    }
+
+    function parseValidWhatsApp(raw) {
+      const rawText = String(raw || "").trim();
+      if (!rawText) return { valid: false, normalized: "", rawText: "" };
+      const compact = rawText.replace(/[\s\-().+]/g, "");
+      const valid = /^(08|628)\d+$/.test(compact) && compact.length >= 8;
+      if (!valid) return { valid: false, normalized: "", rawText };
+      return { valid: true, normalized: compact.startsWith("08") ? "62" + compact.slice(1) : compact, rawText };
+    }
+
+    function normalizeDaftarKhatib(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList
+        .map(k => {
+          if (typeof k === "string") return { nama: k.trim(), noWa: "", catatan: "", isNomorWa: false };
+          if (!k || typeof k !== "object") return null;
+          const nama = pickField(k, ["nama", "Nama", "Nama Khatib", "namaKhatib", "Ustadz"]) || "";
+          const noWa = pickField(k, ["noWa", "No WA", "No_WA", "no_wa", "No WA Khatib", "wa", "telepon", "hp"]) || "";
+          const catatan = pickField(k, ["catatan", "Catatan", "bidang", "Bidang", "keterangan", "Keterangan"]) || "";
+          const waCheck = parseValidWhatsApp(noWa);
+          const isNomorWa = typeof k.isNomorWa === "boolean" ? k.isNomorWa : waCheck.valid;
+          return { nama: nama.trim(), noWa: noWa.trim(), catatan: catatan.trim(), isNomorWa };
+        })
+        .filter(k => k && k.nama);
+    }
+
+    // =========================================================
+    // AUTH 4 PENGURUS
+    // =========================================================
+    function loadSession() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (s && ADMINS.includes(s.name) && /^\d{4}$/.test(s.pin)) state.currentAdmin = s;
+      } catch { localStorage.removeItem(STORAGE_KEY); }
+    }
+
+    function logoutAdmin() {
+      state.currentAdmin = null;
+      localStorage.removeItem(STORAGE_KEY);
+      renderAuthUI();
+      applyDashboardFilters();
+      renderHubungiTabState();
+      showToast("Keluar dari akun pengurus (Mode Read-Only)");
+    }
+
+    function renderAuthUI() {
+      const lbl = document.getElementById("authHeaderLabel");
+      const info = document.getElementById("adminStatusInfo");
+      const acts = document.getElementById("adminBannerActions");
+      if (state.currentAdmin) {
+        lbl.textContent = state.currentAdmin.name;
+        info.innerHTML = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-300/40 font-bold text-white">● Pengurus: ${esc(state.currentAdmin.name)}</span>`;
+        acts.innerHTML = `<button onclick="openLoginModal()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-semibold cursor-pointer">Ganti Akun</button>
+          <button onclick="logoutAdmin()" class="px-2.5 py-1 rounded-lg bg-red-500/25 hover:bg-red-500/40 font-semibold cursor-pointer">Keluar</button>`;
+      } else {
+        lbl.textContent = "Masuk Pengurus";
+        info.innerHTML = `<span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 font-semibold">🔒 Mode Read-Only (Jamaah)</span>`;
+        acts.innerHTML = `<button onclick="openLoginModal()" class="px-3 py-1 rounded-lg bg-emerald-400 text-islamic-900 font-bold cursor-pointer">Masuk Pengurus →</button>`;
+      }
+    }
+
+    // =========================================================
+    // FETCH DATA (GET)
+    // =========================================================
+    async function fetchData(manual = false) {
+      if (state.isLoading) return;
+      state.isLoading = true;
+      document.getElementById("refreshIcon").classList.add("animate-spin");
+      document.getElementById("errorBanner").classList.add("hidden");
+
+      try {
+        const res = await fetch(`${API_URL}${API_URL.includes("?") ? "&" : "?"}t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status} (${res.statusText})`);
+
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error("Respons server bukan JSON valid (kemungkinan halaman login/error HTML dari Google Apps Script). Pastikan Web App di-deploy dengan akses 'Anyone'.");
+        }
+
+        if (data.status && String(data.status).toLowerCase() === "error") {
+          throw new Error(data.message || "API mengembalikan status error.");
+        }
+
+        state.jadwal = Array.isArray(data.jadwal) ? data.jadwal : [];
+        state.logs = Array.isArray(data.logs) ? data.logs : [];
+        const rawKhatib = data.daftarKhatib || data.khatib || data.daftar_khatib || [];
+        state.daftarKhatib = normalizeDaftarKhatib(rawKhatib);
+
+        updateStats();
+        applyDashboardFilters();
+        initInviteWorkflowData();
+        renderLogs();
+
+        const jam = new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit", second:"2-digit" });
+        document.getElementById("liveDot").className = "inline-block w-1.5 h-1.5 rounded-full bg-emerald-400";
+        document.getElementById("lastSyncText").textContent = `Sinkron real-time • ${jam} WIB`;
+        if (manual) showToast("Data jadwal & daftar khatib diperbarui");
+      } catch (err) {
+        document.getElementById("liveDot").className = "inline-block w-1.5 h-1.5 rounded-full bg-red-400";
+        document.getElementById("lastSyncText").textContent = "Koneksi bermasalah";
+        const msg = err.message === "Failed to fetch"
+          ? "Failed to fetch — Periksa koneksi internet, izin akses Web App Apps Script ('Who has access: Anyone'), atau pastikan file tidak dibuka dalam preview yang memblokir request eksternal."
+          : err.message;
+        document.getElementById("errorMessage").textContent = msg;
+        document.getElementById("errorBanner").classList.remove("hidden");
+      } finally {
+        state.isLoading = false;
+        document.getElementById("refreshIcon").classList.remove("animate-spin");
+        document.getElementById("loadingSkeleton").classList.add("hidden");
+      }
+    }
+
+    // =========================================================
+    // DASHBOARD UTAMA: STATISTIK & FILTER
+    // =========================================================
+    function updateStats() {
+      let merah = 0, kuning = 0, totalKosong = 0, terisi = 0;
+      state.jadwal.forEach(item => {
+        if (isScheduleAvailable(item)) {
+          totalKosong++;
+          const u = getUrgency(item);
+          if (u === "merah") merah++;
+          else if (u === "kuning") kuning++;
+        } else if (!isHoliday(item)) {
+          const st = String(item["Status"] || "").trim();
+          if (st === "Terkonfirmasi" || st === "Terjadwal" || String(item["Nama Khatib"] || "").trim()) {
+            terisi++;
+          }
+        }
+      });
+
+      document.getElementById("statMerah").textContent = merah;
+      document.getElementById("statKuning").textContent = kuning;
+      document.getElementById("statTotalKosong").textContent = totalKosong;
+      document.getElementById("statTerisi").textContent = terisi;
+      document.getElementById("badgeKosongD").textContent = totalKosong;
+      document.getElementById("badgeKosongM").textContent = totalKosong;
+      document.getElementById("badgeKhatibD").textContent = state.daftarKhatib.length;
+    }
+
+    function setDashboardMode(mode) {
+      state.dashboardMode = mode;
+      state.urgencyFilter = "";
+      const b1 = document.getElementById("modeBelumBtn");
+      const b2 = document.getElementById("modeSemuaBtn");
+      if (mode === "belum_terisi") {
+        b1.className = "flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-bold bg-islamic-700 text-white cursor-pointer transition";
+        b2.className = "flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer transition";
+      } else {
+        b2.className = "flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-bold bg-islamic-700 text-white cursor-pointer transition";
+        b1.className = "flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer transition";
+      }
+      applyDashboardFilters();
+    }
+
+    function filterByStat(type) {
+      document.getElementById("filterBulan").value = "";
+      document.getElementById("filterStatus").value = "";
+      if (type === "merah" || type === "kuning") {
+        setDashboardMode("belum_terisi");
+        state.urgencyFilter = type;
+      } else if (type === "kosong") {
+        setDashboardMode("belum_terisi");
+      } else if (type === "terisi") {
+        setDashboardMode("semua");
+        document.getElementById("filterStatus").value = "Terkonfirmasi";
+      }
+      applyDashboardFilters();
+    }
+
+    function resetDashboardFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("filterBulan").value = "";
+      document.getElementById("filterStatus").value = "";
+      state.urgencyFilter = "";
+      setDashboardMode("belum_terisi");
+    }
+
+    function applyDashboardFilters() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const bulan = document.getElementById("filterBulan").value;
+      const status = document.getElementById("filterStatus").value;
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !q);
+
+      const list = state.jadwal
+        .map((item, idx) => ({ item, idx, dateObj: parseIndonesianDate(item["Tanggal Masehi"]) }))
+        .filter(({ item }) => {
+          if (state.dashboardMode === "belum_terisi") {
+            if (!isScheduleUnfilled(item) && !isHoliday(item)) return false;
+          }
+          if (state.urgencyFilter && getUrgency(item) !== state.urgencyFilter) return false;
+          if (bulan && String(item["Bulan"] || "").toLowerCase() !== bulan.toLowerCase()) return false;
+          if (status && String(item["Status"] || "Belum Dihubungi") !== status) return false;
+          if (q) {
+            const hay = [item["Tanggal Masehi"], item["Tanggal Hijriyah"], item["Nama Khatib"], item["Pembaca Maklumat"], item["Khatib Cadangan"], item["Tema Khutbah"]].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (a.dateObj?.getTime() || 0) - (b.dateObj?.getTime() || 0));
+
+      const hasFilter = Boolean(q || bulan || status || state.urgencyFilter || state.dashboardMode === "semua");
+      document.getElementById("btnResetFilter").classList.toggle("hidden", !hasFilter);
+      document.getElementById("filterSummary").textContent =
+        `Menampilkan ${list.length} jadwal (${state.dashboardMode === "belum_terisi" ? "Belum Terisi" : "Semua 2027"}${state.urgencyFilter ? " • Filter " + state.urgencyFilter.toUpperCase() : ""})`;
+
+      renderJadwalCards(list);
+    }
+
+    function renderJadwalCards(list) {
+      const container = document.getElementById("jadwalContainer");
+      const empty = document.getElementById("emptyState");
+      if (state.jadwal.length === 0 && state.isLoading) return;
+
+      if (list.length === 0) {
+        container.classList.add("hidden");
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+      container.classList.remove("hidden");
+
+      const isAdmin = Boolean(state.currentAdmin);
+
+      container.innerHTML = list.map(({ item, idx, dateObj }) => {
+        const libur = isHoliday(item);
+        const urgency = getUrgency(item);
+        const diff = getDiffDaysFromToday(dateObj);
+        const status = item["Status"] || "Belum Dihubungi";
+        const namaKhatib = item["Nama Khatib"] || "";
+        const waInfo = parseValidWhatsApp(item["No WA Khatib"]);
+
+        let cardCls = "bg-white border-slate-200 text-slate-800";
+        let urgencyBadge = "";
+        if (libur) {
+          cardCls = "bg-gray-800 border-gray-700 text-gray-100";
+        } else if (urgency === "merah") {
+          cardCls = "bg-red-50/75 border-2 border-red-500 text-slate-900 shadow-sm";
+          urgencyBadge = `<span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold">🔥 Mendesak (&le; H-2 Pekan • H-${diff})</span>`;
+        } else if (urgency === "kuning") {
+          cardCls = "bg-amber-50/85 border-2 border-amber-400 text-slate-900 shadow-xs";
+          urgencyBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold">⏰ Perhatian (&le; H-1 Bulan • H-${diff})</span>`;
+        }
+
+        const stColor = libur ? "bg-gray-700 text-gray-200 border-gray-600" :
+          status === "Terkonfirmasi" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
+          status === "Terjadwal" ? "bg-blue-50 text-blue-700 border-blue-200" :
+          status === "Perlu Pengganti" ? "bg-red-100 text-red-700 border-red-300" :
+          "bg-amber-50 text-amber-800 border-amber-200";
+
+        return `
+          <article class="rounded-2xl border ${cardCls} flex flex-col overflow-hidden">
+            <div class="px-4 py-3 border-b ${libur ? "border-gray-700 bg-gray-900/40" : "border-slate-200/70 bg-white/50"} flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-sm sm:text-base font-extrabold">${esc(item["Tanggal Masehi"] || "-")}</h3>
+                <p class="text-xs ${libur ? "text-gray-300" : "text-slate-500"} mt-0.5">🌙 ${esc(item["Tanggal Hijriyah"] || "-")}</p>
+                ${urgencyBadge ? `<div class="mt-1.5">${urgencyBadge}</div>` : ""}
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${stColor}">${esc(status)}</span>
+            </div>
+
+            ${libur ? `<div class="px-4 py-1.5 bg-gray-700 text-gray-100 text-[11px] font-bold">🗓️ Libur Nasional / Cuti Bersama</div>` : ""}
+
+            <div class="p-4 space-y-2.5 flex-1 text-xs">
+              <div>
+                <span class="text-[10px] font-bold uppercase ${libur ? "text-gray-400" : "text-slate-400"}">Khatib Jumat</span>
+                <div class="text-sm font-bold ${namaKhatib ? "" : "italic opacity-60 font-normal"}">${namaKhatib ? esc(namaKhatib) : "Belum ditentukan"}</div>
+                ${waInfo.rawText ? `<div class="mt-0.5 text-[11px] ${libur ? "text-gray-300" : "text-slate-600"}">${waInfo.valid ? "📱" : "📝"} ${esc(waInfo.rawText)}</div>` : ""}
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div><span class="text-[10px] font-bold uppercase ${libur ? "text-gray-400" : "text-slate-400"}">Pembaca Maklumat</span><div class="font-semibold truncate">${esc(item["Pembaca Maklumat"] || "-")}</div></div>
+                <div><span class="text-[10px] font-bold uppercase ${libur ? "text-gray-400" : "text-slate-400"}">Khatib Cadangan</span><div class="font-semibold truncate">${esc(item["Khatib Cadangan"] || "-")}</div></div>
+              </div>
+
+              <div class="rounded-xl p-2.5 ${libur ? "bg-gray-900/40" : "bg-white/80 border border-slate-200/70"}">
+                <span class="text-[10px] font-bold uppercase ${libur ? "text-gray-400" : "text-slate-400"}">Tema Khutbah</span>
+                <p class="mt-0.5 ${item["Tema Khutbah"] ? "font-medium" : "italic opacity-60"}">${esc(item["Tema Khutbah"] || "Belum ada tema")}</p>
+              </div>
+            </div>
+
+            ${(item["Terakhir Diupdate Oleh"] || item["Waktu Update"]) ? `
+              <div class="px-4 py-1.5 border-t ${libur ? "border-gray-700 text-gray-400" : "border-slate-200/70 text-slate-500"} text-[10px] truncate">
+                Diupdate oleh: <strong>${esc(item["Terakhir Diupdate Oleh"] || "-")}</strong> • ${esc(item["Waktu Update"] || "-")}
+              </div>` : ""}
+
+            <div class="px-3.5 py-2.5 border-t ${libur ? "border-gray-700 bg-gray-900/30" : "border-slate-200/70 bg-white/60"} flex items-center gap-2">
+              <button onclick="copyScheduleAnnouncement(${idx})" class="px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer ${libur ? "bg-gray-700 border-gray-600 text-gray-100" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"}">
+                📋 Salin
+              </button>
+              <button onclick="handleEditClick(${idx})" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold cursor-pointer ${
+                isAdmin ? (libur ? "bg-amber-500 text-gray-900" : "bg-islamic-700 hover:bg-islamic-800 text-white") : "bg-slate-200 text-slate-500"
+              }">
+                ${isAdmin ? "✏️ Edit / Isi Jadwal" : "🔒 Login untuk Edit"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function copyScheduleAnnouncement(idx) {
+      const item = state.jadwal[idx];
+      if (!item) return;
+      const txt = `🕌 *JADWAL KHATIB JUMAT - DKM MAYBANK INDONESIA*\n📅 *Tanggal:* ${item["Tanggal Masehi"]}\n🌙 *Hijriyah:* ${item["Tanggal Hijriyah"]}\n👤 *Khatib:* ${item["Nama Khatib"] || "Belum ditentukan"}\n📖 *Tema:* ${item["Tema Khutbah"] || "-"}\n🎙️ *Pembaca Maklumat:* ${item["Pembaca Maklumat"] || "-"}\n🔄 *Cadangan:* ${item["Khatib Cadangan"] || "-"}\n📌 *Status:* ${item["Status"] || "Belum Dihubungi"}`;
+      copyToClipboard(txt, "Ringkasan jadwal disalin!");
+    }
+
+    // =========================================================
+    // TAB 2: HUBUNGI KHATIB (3 LANGKAH)
+    // =========================================================
+    function renderHubungiTabState() {
+      const isAdmin = Boolean(state.currentAdmin);
+      document.getElementById("hubungiLockGate").classList.toggle("hidden", isAdmin);
+      document.getElementById("hubungiWorkflow").classList.toggle("hidden", !isAdmin);
+    }
+
+    function getAvailableDatesList() {
+      return state.jadwal
+        .map((item, idx) => ({ item, idx, dateObj: parseIndonesianDate(item["Tanggal Masehi"]) }))
+        .filter(({ item, dateObj }) => {
+          if (!isScheduleAvailable(item)) return false;
+          const diff = getDiffDaysFromToday(dateObj);
+          return diff === null || diff >= 0;
+        })
+        .sort((a, b) => (a.dateObj?.getTime() || 0) - (b.dateObj?.getTime() || 0));
+    }
+
+    function initInviteWorkflowData() {
+      renderHubungiTabState();
+      renderKhatibDirectory();
+      const avail = getAvailableDatesList();
+      if (!state.hasInitializedInviteDates && avail.length > 0) {
+        state.selectedInviteDates = new Set(avail.slice(0, 4).map(x => x.item["Tanggal Masehi"]));
+        state.hasInitializedInviteDates = true;
+      }
+      renderAvailableDatesChecklist();
+      regenerateInviteDraft();
+    }
+
+    function toggleManualKhatibMode() {
+      state.inviteManualMode = !state.inviteManualMode;
+      document.getElementById("khatibListPanel").classList.toggle("hidden", state.inviteManualMode);
+      document.getElementById("khatibManualPanel").classList.toggle("hidden", !state.inviteManualMode);
+      document.getElementById("btnToggleManual").textContent = state.inviteManualMode ? "← Pilih dari Daftar" : "+ Ketik Manual";
+      if (state.inviteManualMode) updateManualKhatib();
+    }
+
+    function renderKhatibDirectory() {
+      const q = (document.getElementById("searchKhatibInvite").value || "").trim().toLowerCase();
+      const wrap = document.getElementById("khatibDirectoryList");
+
+      if (state.daftarKhatib.length === 0) {
+        wrap.innerHTML = `<div class="col-span-full text-xs text-slate-500 p-4 text-center bg-slate-50 rounded-xl">
+          Data <code>daftarKhatib</code> kosong atau belum dimuat dari API. Gunakan tombol <strong>+ Ketik Manual</strong> atau periksa respon API.
+        </div>`;
+        return;
+      }
+
+      const matches = state.daftarKhatib.filter(k =>
+        !q || [k.nama, k.noWa, k.catatan].some(v => String(v || "").toLowerCase().includes(q))
+      );
+
+      if (matches.length === 0) {
+        wrap.innerHTML = `<div class="col-span-full text-xs text-slate-500 p-4 text-center bg-slate-50 rounded-xl">Khatib tidak ditemukan. Gunakan tombol <strong>+ Ketik Manual</strong> di atas.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = matches.map((k) => {
+        const idx = state.daftarKhatib.indexOf(k);
+        const active = !state.inviteManualMode && state.selectedKhatib && state.selectedKhatib.nama === k.nama;
+        const waInfo = parseValidWhatsApp(k.noWa);
+        return `
+          <button type="button" onclick="selectKhatibForInvite(${idx})" class="text-left p-3 rounded-xl border transition cursor-pointer ${
+            active ? "border-2 border-islamic-600 bg-islamic-50" : "border-slate-200 hover:border-islamic-300 bg-white"
+          }">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-slate-900">${esc(k.nama)}</span>
+              ${k.noWa ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                waInfo.valid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+              }">${waInfo.valid ? "📱 " : "📝 "}${esc(k.noWa)}</span>` : ""}
+            </div>
+            ${k.catatan ? `<p class="text-[11px] text-slate-500 mt-1">${esc(k.catatan)}</p>` : ""}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectKhatibForInvite(kIdx) {
+      const k = state.daftarKhatib[kIdx];
+      if (!k) return;
+      state.selectedKhatib = { nama: k.nama || "", noWa: k.noWa || "", catatan: k.catatan || "" };
+      renderKhatibDirectory();
+      renderSelectedKhatibBanner();
+      regenerateInviteDraft();
+    }
+
+    function updateManualKhatib() {
+      state.selectedKhatib = {
+        nama: document.getElementById("manualNama").value.trim(),
+        noWa: document.getElementById("manualWa").value.trim(),
+        catatan: "Input manual"
+      };
+      renderSelectedKhatibBanner();
+      regenerateInviteDraft();
+    }
+
+    function renderSelectedKhatibBanner() {
+      const box = document.getElementById("selectedKhatibBanner");
+      if (!state.selectedKhatib || !state.selectedKhatib.nama) {
+        box.classList.add("hidden");
+        return;
+      }
+      const waInfo = parseValidWhatsApp(state.selectedKhatib.noWa);
+      box.classList.remove("hidden");
+      box.innerHTML = `<div><strong>Terpilih:</strong> ${esc(state.selectedKhatib.nama)} ${state.selectedKhatib.noWa ? `• <span class="${waInfo.valid ? "text-emerald-700 font-semibold" : "text-amber-800 font-semibold"}">${esc(state.selectedKhatib.noWa)}</span>` : ""}</div>`;
+    }
+
+    function renderAvailableDatesChecklist() {
+      const avail = getAvailableDatesList();
+      const wrap = document.getElementById("availableDatesChecklist");
+      if (avail.length === 0) {
+        wrap.innerHTML = `<div class="col-span-full text-xs text-slate-500 p-4 text-center">Semua jadwal Jumat 2027 sudah terisi!</div>`;
+        document.getElementById("selectedDatesCount").textContent = "0";
+        return;
+      }
+
+      wrap.innerHTML = avail.map(({ item, dateObj }) => {
+        const tgl = item["Tanggal Masehi"];
+        const checked = state.selectedInviteDates.has(tgl);
+        const u = getUrgency(item);
+        const diff = getDiffDaysFromToday(dateObj);
+        const borderCls = u === "merah" ? "border-red-300 bg-red-50/70" : u === "kuning" ? "border-amber-300 bg-amber-50/70" : "border-slate-200 bg-white";
+
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border ${borderCls} cursor-pointer hover:shadow-xs transition">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleInviteDate('${escAttr(tgl)}')" class="mt-0.5 w-4 h-4 accent-islamic-700 cursor-pointer shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-slate-900">Jumat, ${esc(tgl)}</div>
+              <div class="text-[11px] text-slate-500">${esc(item["Tanggal Hijriyah"] || "-")}</div>
+              ${u === "merah" ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-bold">Mendesak (H-${diff})</span>` : ""}
+              ${u === "kuning" ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-bold">Perhatian (H-${diff})</span>` : ""}
+            </div>
+          </label>
+        `;
+      }).join("");
+
+      document.getElementById("selectedDatesCount").textContent = state.selectedInviteDates.size;
+    }
+
+    function toggleInviteDate(tgl) {
+      if (state.selectedInviteDates.has(tgl)) state.selectedInviteDates.delete(tgl);
+      else state.selectedInviteDates.add(tgl);
+      document.getElementById("selectedDatesCount").textContent = state.selectedInviteDates.size;
+      regenerateInviteDraft();
+    }
+
+    function selectTop4Dates() {
+      const avail = getAvailableDatesList();
+      state.selectedInviteDates = new Set(avail.slice(0, 4).map(x => x.item["Tanggal Masehi"]));
+      renderAvailableDatesChecklist();
+      regenerateInviteDraft();
+    }
+
+    function selectAllAvailableDates() {
+      const avail = getAvailableDatesList();
+      state.selectedInviteDates = new Set(avail.map(x => x.item["Tanggal Masehi"]));
+      renderAvailableDatesChecklist();
+      regenerateInviteDraft();
+    }
+
+    function clearSelectedDates() {
+      state.selectedInviteDates.clear();
+      renderAvailableDatesChecklist();
+      regenerateInviteDraft();
+    }
+
+    function regenerateInviteDraft() {
+      const nama = state.selectedKhatib?.nama ? state.selectedKhatib.nama : "[Nama Khatib]";
+      const includeHijriyah = document.getElementById("toggleHijriyah").checked;
+
+      const selectedList = getAvailableDatesList().filter(({ item }) => state.selectedInviteDates.has(item["Tanggal Masehi"]));
+      const jadwalLines = selectedList.length > 0
+        ? selectedList.map(({ item }, i) => {
+            const hij = includeHijriyah && item["Tanggal Hijriyah"] ? ` (${item["Tanggal Hijriyah"]})` : "";
+            return `${i + 1}. Jumat, ${item["Tanggal Masehi"]}${hij}`;
+          }).join("\n")
+        : "1. (Silakan centang minimal satu tanggal kosong pada Langkah 2)";
+
+      const draft =
+`Assalamu’alaikum Warahmatullahi Wabarakatuh.
+Yth. ${nama}
+Semoga Ustadz senantiasa dalam lindungan Allah SWT serta diberikan kesehatan dan keberkahan dalam setiap aktivitas.
+Dalam rangka penyusunan jadwal Khatib Jumat, kami dari Pengurus DKM Maybank Indonesia bermaksud mengundang Ustadz untuk berkenan mengisi khutbah Jumat yang bertempat di:
+📍 PT Bank Maybank Indonesia
+Gedung Sentral Senayan 3, Lt. 28
+Jl. Asia Afrika No. 8, Gelora, Senayan, Jakarta 10270.
+Adapun pilihan jadwal yang tersedia adalah sebagai berikut:
+${jadwalLines}
+Mohon kiranya Ustadz dapat menginformasikan tanggal yang sesuai dengan ketersediaan waktu Ustadz dari pilihan jadwal di atas.
+Atas perhatian dan kesediaan Ustadz, kami ucapkan Jazakumullahu Khairan Katsiran.
+Wassalamu’alaikum Warahmatullahi Wabarakatuh.
+Hormat kami,
+Pengurus DKM Maybank Indonesia`;
+
+      document.getElementById("inviteDraftTextarea").value = draft;
+      updateInviteWaAction();
+    }
+
+    function updateInviteWaAction() {
+      const box = document.getElementById("inviteWaStatusBox");
+      const btn = document.getElementById("btnSendInviteWa");
+      const draft = document.getElementById("inviteDraftTextarea").value;
+      const waInfo = parseValidWhatsApp(state.selectedKhatib?.noWa);
+
+      if (!state.selectedKhatib || !state.selectedKhatib.nama) {
+        box.className = "rounded-xl p-3 text-xs bg-slate-100 text-slate-600";
+        box.textContent = "Pilih Ustadz/Khatib pada Langkah 1 terlebih dahulu.";
+        btn.classList.add("opacity-50", "pointer-events-none");
+        btn.href = "#";
+      } else if (waInfo.valid) {
+        box.className = "rounded-xl p-3 text-xs bg-emerald-50 border border-emerald-200 text-emerald-800";
+        box.innerHTML = `✅ Nomor WhatsApp valid: <strong>${esc(waInfo.rawText)}</strong> (wa.me/${esc(waInfo.normalized)})`;
+        btn.classList.remove("opacity-50", "pointer-events-none");
+        btn.href = `https://wa.me/${waInfo.normalized}?text=${encodeURIComponent(draft)}`;
+      } else {
+        box.className = "rounded-xl p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900";
+        box.innerHTML = waInfo.rawText
+          ? `📝 Kontak berupa catatan koordinasi: <strong>"${esc(waInfo.rawText)}"</strong>. Gunakan tombol <strong>Salin Draf Pesan</strong> di bawah untuk mengirim manual.`
+          : `📵 Nomor WA Ustadz ini belum tersedia. Silakan gunakan tombol <strong>Salin Draf Pesan</strong>.`;
+        btn.classList.add("opacity-50", "pointer-events-none");
+        btn.href = "#";
+      }
+    }
+
+    document.addEventListener("input", (e) => {
+      if (e.target && e.target.id === "inviteDraftTextarea") updateInviteWaAction();
+    });
+
+    function copyInviteDraft() {
+      copyToClipboard(document.getElementById("inviteDraftTextarea").value, "Draf undangan berhasil disalin!");
+    }
+
+    // =========================================================
+    // TAB 3: RIWAYAT UPDATE (LOGS)
+    // =========================================================
+    function setLogAdminFilter(name) {
+      state.logAdminFilter = name;
+      document.querySelectorAll("#logAdminFilters button").forEach(btn => {
+        const active = btn.getAttribute("data-log-admin") === name;
+        btn.className = active
+          ? "px-3 py-1.5 rounded-full text-xs font-bold bg-islamic-700 text-white cursor-pointer"
+          : "px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 cursor-pointer";
+      });
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const container = document.getElementById("logsContainer");
+      let logs = [...state.logs];
+      if (logs.length > 1) {
+        const t1 = Date.parse(pickField(logs[0], ["Waktu","Waktu Update","Timestamp","waktu"]));
+        const t2 = Date.parse(pickField(logs[logs.length - 1], ["Waktu","Waktu Update","Timestamp","waktu"]));
+        if (!isNaN(t1) && !isNaN(t2) && t1 < t2) logs.reverse();
+      }
+      logs = logs.slice(0, 20);
+      document.getElementById("badgeLogsD").textContent = logs.length;
+
+      if (state.logAdminFilter !== "Semua") {
+        logs = logs.filter(l => {
+          const p = pickField(l, ["Pengurus","Admin","Nama Pengurus","Nama Admin","Oleh","adminName","Diupdate Oleh"]);
+          return p.toLowerCase() === state.logAdminFilter.toLowerCase();
+        });
+      }
+
+      if (logs.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Belum ada riwayat perubahan untuk filter ini.</div>`;
+        return;
+      }
+
+      const adminBadges = {
+        Andhika: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        Wahyudi: "bg-blue-100 text-blue-800 border-blue-200",
+        Fadli: "bg-purple-100 text-purple-800 border-purple-200",
+        Majdi: "bg-amber-100 text-amber-800 border-amber-200"
+      };
+
+      container.innerHTML = logs.map(log => {
+        const waktu = pickField(log, ["Waktu","Waktu Update","Timestamp","Tanggal Update","waktu"]) || "-";
+        const pengurus = pickField(log, ["Pengurus","Admin","Nama Pengurus","Nama Admin","Oleh","adminName","Diupdate Oleh"]) || "Pengurus";
+        const tglJadwal = pickField(log, ["Tanggal Jadwal","Tanggal Masehi","Tanggal","tanggalMasehi","Jadwal"]) || "-";
+        const detail = pickField(log, ["Detail","Detail Perubahan","Perubahan","Keterangan","Field Diubah","detail"]) ||
+          Object.entries(log).filter(([,v]) => v !== "" && v != null).map(([k,v]) => `${k}: ${v}`).join(" • ");
+        const badgeCls = adminBadges[pengurus] || "bg-slate-100 text-slate-700 border-slate-200";
+
+        return `
+          <div class="px-4 py-3.5 hover:bg-slate-50 transition space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${badgeCls}">${esc(pengurus)}</span>
+                <span class="text-xs font-bold text-islamic-800">📅 ${esc(tglJadwal)}</span>
+              </div>
+              <span class="text-[11px] text-slate-400 font-medium">${esc(waktu)}</span>
+            </div>
+            <p class="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 break-words">${esc(detail)}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function pickField(obj, keys) {
+      if (!obj || typeof obj !== "object") return "";
+      const lower = {};
+      Object.keys(obj).forEach(k => lower[k.toLowerCase()] = obj[k]);
+      for (const k of keys) {
+        const v = obj[k] ?? lower[k.toLowerCase()];
+        if (v !== undefined && v !== null && String(v).trim() !== "") return String(v);
+      }
+      return "";
+    }
+
+    // =========================================================
+    // HYBRID COMBOBOX & MODAL EDIT / LOGIN
+    // =========================================================
+    function closeAllCombos(except = null) {
+      Object.keys(COMBO_IDS).forEach(k => {
+        if (k !== except) document.getElementById(`combo-${k}`).classList.add("hidden");
+      });
+    }
+    function toggleCombo(k) {
+      const d = document.getElementById(`combo-${k}`);
+      if (d.classList.contains("hidden")) openCombo(k, true); else d.classList.add("hidden");
+    }
+    function openCombo(k, showAll) {
+      closeAllCombos(k);
+      const q = showAll ? "" : document.getElementById(COMBO_IDS[k]).value.trim().toLowerCase();
+      const d = document.getElementById(`combo-${k}`);
+
+      if (k === "pembaca") {
+        const list = ADMINS.filter(name => !q || name.toLowerCase().includes(q));
+        d.innerHTML = list.length ? list.map(name => `
+          <button type="button" onclick="pickPembaca('${escAttr(name)}')" class="w-full text-left px-3.5 py-2.5 hover:bg-islamic-50 text-xs flex items-center justify-between cursor-pointer">
+            <span class="font-bold text-slate-800">${esc(name)}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-islamic-50 text-islamic-700 border border-islamic-200">Pengurus</span>
+          </button>
+        `).join("") : `<div class="p-3 text-xs text-slate-500 italic">Tidak cocok — ketik manual.</div>`;
+        d.classList.remove("hidden");
+        return;
+      }
+
+      const list = state.daftarKhatib.filter(x => !q || [x.nama, x.noWa, x.catatan].some(v => String(v || "").toLowerCase().includes(q)));
+      d.innerHTML = list.length ? list.map(x => {
+        const idx = state.daftarKhatib.indexOf(x);
+        return `<button type="button" onclick="pickCombo('${k}',${idx})" class="w-full text-left px-3 py-2 hover:bg-islamic-50 text-xs cursor-pointer">
+          <div class="font-bold text-slate-800">${esc(x.nama)}</div>
+          ${(x.noWa || x.catatan) ? `<div class="text-[10px] text-slate-500">${esc(x.noWa || "")} ${x.catatan ? "• " + esc(x.catatan) : ""}</div>` : ""}
+        </button>`;
+      }).join("") : `<div class="p-3 text-xs text-slate-500 italic">Tidak ada di daftar — ketik manual.</div>`;
+      d.classList.remove("hidden");
+    }
+    function pickPembaca(name) {
+      document.getElementById("inputPembaca").value = name;
+      closeAllCombos();
+    }
+    function pickCombo(k, idx) {
+      const item = state.daftarKhatib[idx];
+      if (!item) return;
+      document.getElementById(COMBO_IDS[k]).value = item.nama || "";
+      if (k === "namaKhatib") document.getElementById("inputNoWa").value = item.noWa || "";
+      closeAllCombos();
+    }
+
+    function openLoginModal() {
+      document.getElementById("loginError").classList.add("hidden");
+      document.getElementById("pinInput").value = "";
+      document.querySelectorAll('input[name="adminChoice"]').forEach(r => r.checked = state.currentAdmin?.name === r.value);
+      document.getElementById("loginModal").classList.remove("hidden");
+    }
+    function closeLoginModal() { document.getElementById("loginModal").classList.add("hidden"); state.pendingEditIndex = null; }
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const sel = document.querySelector('input[name="adminChoice"]:checked');
+      const pin = document.getElementById("pinInput").value.trim();
+      const err = document.getElementById("loginError");
+      if (!sel || !/^\d{4}$/.test(pin)) {
+        err.textContent = "Pilih nama pengurus dan masukkan 4 digit PIN.";
+        err.classList.remove("hidden");
+        return;
+      }
+      state.currentAdmin = { name: sel.value, pin };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.currentAdmin));
+      renderAuthUI();
+      applyDashboardFilters();
+      renderHubungiTabState();
+      const pend = state.pendingEditIndex;
+      closeLoginModal();
+      showToast(`Masuk sebagai ${sel.value}`);
+      if (pend !== null) openEditModal(pend);
+    }
+
+    function handleEditClick(idx) {
+      if (!state.currentAdmin) { state.pendingEditIndex = idx; showToast("Silakan masuk sebagai pengurus dulu"); openLoginModal(); return; }
+      openEditModal(idx);
+    }
+    function openEditModal(idx) {
+      const item = state.jadwal[idx];
+      if (!item) return;
+      state.editingIndex = idx;
+      document.getElementById("editErrorBox").classList.add("hidden");
+      document.getElementById("editModalTitle").textContent = item["Tanggal Masehi"] || "-";
+      document.getElementById("editModalSubtitle").textContent = item["Tanggal Hijriyah"] || "-";
+      document.getElementById("inputNamaKhatib").value = item["Nama Khatib"] || "";
+      document.getElementById("inputNoWa").value = item["No WA Khatib"] || "";
+      document.getElementById("inputPembaca").value = item["Pembaca Maklumat"] || "";
+      document.getElementById("inputCadangan").value = item["Khatib Cadangan"] || "";
+      document.getElementById("inputTema").value = item["Tema Khutbah"] || "";
+      document.getElementById("inputStatus").value = item["Status"] || "Belum Dihubungi";
+      document.getElementById("editModal").classList.remove("hidden");
+    }
+    function closeEditModal() { if (!state.isSaving) { closeAllCombos(); document.getElementById("editModal").classList.add("hidden"); state.editingIndex = null; } }
+    function switchAccountFromEdit() { const i = state.editingIndex; state.isSaving = false; closeEditModal(); state.pendingEditIndex = i; openLoginModal(); }
+
+    async function handleEditSubmit(e) {
+      e.preventDefault();
+      if (state.isSaving || state.editingIndex === null || !state.currentAdmin) return;
+      const item = state.jadwal[state.editingIndex];
+      const btn = document.getElementById("btnSaveEdit");
+      state.isSaving = true; btn.disabled = true; btn.textContent = "Menyimpan...";
+      document.getElementById("editErrorBox").classList.add("hidden");
+
+      const payload = {
+        adminName: state.currentAdmin.name,
+        pin: state.currentAdmin.pin,
+        tanggalMasehi: item["Tanggal Masehi"],
+        updates: {
+          "Nama Khatib": document.getElementById("inputNamaKhatib").value.trim(),
+          "No WA Khatib": document.getElementById("inputNoWa").value.trim(),
+          "Pembaca Maklumat": document.getElementById("inputPembaca").value.trim(),
+          "Khatib Cadangan": document.getElementById("inputCadangan").value.trim(),
+          "Tema Khutbah": document.getElementById("inputTema").value.trim(),
+          "Status": document.getElementById("inputStatus").value
+        }
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || String(data.status).toLowerCase() === "error" || data.success === false) {
+          throw new Error(data.message || "Gagal menyimpan. Periksa PIN Anda.");
+        }
+        state.isSaving = false;
+        closeEditModal();
+        showToast("Jadwal berhasil disimpan!");
+        await fetchData(false);
+      } catch (err) {
+        document.getElementById("editErrorText").textContent = err.message;
+        document.getElementById("editErrorBox").classList.remove("hidden");
+      } finally {
+        state.isSaving = false; btn.disabled = false; btn.textContent = "Simpan Perubahan";
+      }
+    }
+
+    // =========================================================
+    // NAVIGASI TAB & UTILITAS
+    // =========================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ["dashboard","hubungi","logs"].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById(`view${cap}`).classList.toggle("hidden", t !== tab);
+        const dt = document.getElementById(`dTab${cap}`);
+        const mt = document.getElementById(`mTab${cap}`);
+        if (t === tab) {
+          dt.className = "px-4 py-3 text-sm font-bold border-b-2 border-islamic-700 text-islamic-800 flex items-center gap-2 cursor-pointer";
+          mt.className = "py-2.5 flex flex-col items-center gap-0.5 text-islamic-800 font-bold cursor-pointer relative";
+        } else {
+          dt.className = "px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 cursor-pointer";
+          mt.className = "py-2.5 flex flex-col items-center gap-0.5 text-slate-500 font-semibold cursor-pointer relative";
+        }
+      });
+      if (tab === "hubungi") initInviteWorkflowData();
+    }
+
+    async function copyToClipboard(text, msg) {
+      try {
+        if (navigator.clipboard) await navigator.clipboard.writeText(text);
+        else { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+        showToast(msg);
+      } catch { showToast("Gagal menyalin teks"); }
+    }
+
+    let toastT = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toastInner").textContent = msg;
+      t.classList.remove("opacity-0"); t.classList.add("opacity-100");
+      clearTimeout(toastT);
+      toastT = setTimeout(() => { t.classList.remove("opacity-100"); t.classList.add("opacity-0"); }, 2600);
+    }
+    function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function escAttr(s) { return esc(s).replace(/'/g,"&#39;"); }
+  </script>
+</body>
+</html>
